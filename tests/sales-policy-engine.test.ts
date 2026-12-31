@@ -102,7 +102,7 @@ test("ledger hash is deterministic for the same canonical fields", () => {
   const a = createLedgerEntry(base);
   const b = createLedgerEntry(base);
   assert.equal(a.recordHash, b.recordHash);
-  assert.equal(expectedContributionCents(goodDownsell), a.recordHash ? expectedContributionCents(goodDownsell) : -1);
+  assert.ok(expectedContributionCents(goodDownsell) > 0);
 });
 
 test("policy defaults are fail-closed for no compliant candidate", () => {
