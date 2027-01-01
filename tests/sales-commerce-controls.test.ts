@@ -45,9 +45,18 @@ test("reconciliation proves only an exact provider match", () => {
   assert.equal(match.status, "MATCH");
   assert.equal(match.internalNetCents, 19400);
   const mismatch = reconcileSettlement({
-    ...match as never,
+    internalGrossCents: 19900,
+    internalRefundCents: 0,
+    internalChargebackCents: 0,
+    internalFeeCents: 500,
+    providerGrossCents: 19900,
+    providerRefundCents: 0,
+    providerChargebackCents: 0,
+    providerFeeCents: 501,
+    settlementEvidenceIds: ["SETTLEMENT-1"],
   });
-  void mismatch;
+  assert.equal(mismatch.status, "MISMATCH");
+  assert.equal(mismatch.deltaCents, -1);
 });
 
 test("budget blocks autonomous spend above a hard ceiling", () => {
