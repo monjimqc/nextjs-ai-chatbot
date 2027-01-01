@@ -19,4 +19,4 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec tsx --test tests/sales-policy-engine.test.ts tests/sales-signal-state.test.ts tests/sales-ledger-chain.test.ts tests/sales-capability-event.test.ts tests/sales-evidence-execution.test.ts tests/sales-commerce-controls.test.ts
+      - run: pnpm exec tsx --test tests/sales-policy-engine.test.ts tests/sales-signal-state.test.ts tests/sales-ledger-chain.test.ts tests/sales-capability-event.test.ts tests/sales-evidence-execution.test.ts tests/sales-commerce-controls.test.ts tests/sales-durable-idempotency.test.ts
