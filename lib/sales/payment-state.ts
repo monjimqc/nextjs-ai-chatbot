@@ -22,7 +22,7 @@ export interface PaymentTransition {
 }
 
 const transitions: Record<PaymentState, readonly PaymentState[]> = {
-  INTENT: ["INTENT", "AUTHORIZED", "CAPTURED"],
+  INTENT: ["INTENT", "AUTHORIZED"],
   AUTHORIZED: ["AUTHORIZED", "CAPTURED"],
   CAPTURED: ["CAPTURED", "SETTLED"],
   SETTLED: ["SETTLED", "REFUNDED", "CHARGEBACK"],
