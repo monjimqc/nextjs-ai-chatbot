@@ -72,3 +72,24 @@ NOT_PROVEN:
 - production traffic
 - actual customer payment
 - revenue
+
+
+## Phase 5 — durable side-effect boundary
+
+Added:
+
+- PostgreSQL webhook inbox adapter using `UNIQUE(provider, external_event_id)`.
+- The webhook inbox insert and business effect execute inside the same PostgreSQL transaction.
+- Duplicate provider events are detected by the database uniqueness boundary, not by an application-level check-then-insert race.
+- Production SQL schema for webhook inbox, tool idempotency, and financial ledger.
+- Hard database constraints for financial event type and non-negative amounts.
+
+This is deliberately separate from the in-memory/idempotency primitives. PostgreSQL unique constraints are the authoritative concurrency boundary; PostgreSQL documents that unique constraints/indexes enforce uniqueness at the database level. citeturn604136search2turn604136search9
+
+### Important remaining gate
+
+The SQL schema exists in source, but it has NOT been applied to a production database from this environment. Therefore:
+
+`DURABLE_IDEMPOTENCY = IMPLEMENTED_IN_SOURCE / NOT_PROVEN_IN_ENVIRONMENT`
+
+LIVE mode must remain disabled until the schema is applied, migrations are verified, and a concurrency test demonstrates that two concurrent deliveries of the same provider event produce exactly one acquired inbox record and one business effect.
