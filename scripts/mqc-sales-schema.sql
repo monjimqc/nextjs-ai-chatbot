@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 -- MQC Sales Control Plane Ω durable side-effect boundary.
 -- Apply once to the production PostgreSQL database before enabling LIVE mode.
 -- Do NOT substitute an application-level check-then-insert for these constraints.
