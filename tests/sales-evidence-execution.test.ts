@@ -15,7 +15,9 @@ test("revenue stays unverified without proven settlement",()=>{
  assert.equal(result.status,"UNVERIFIED"); assert.equal(result.reason,"NO_PROVEN_SETTLEMENT");
 });
 test("proven settlement produces auditable net revenue",()=>{
- const settlement=createEvidenceNode({evidenceId:"EV-SETTLE-1",kind:"SETTLEMENT",status:"PROVEN",source:"payment-provider",externalId:"settlement-1",observedAt:"2027-01-01T00:00:00.000Z",payload:{amountCents:19900,currency:"USD"}});
- const result=calculateRevenueEvidence([settlement],[],{grossCents:19900,refundedCents:2000,chargebackCents:500});
+ const settlement=createEvidenceNode({evidenceId:"EV-SETTLE-1",kind:"SETTLEMENT",status:"PROVEN",source:"payment-provider",externalId:"settlement-1",observedAt:"2027-01-01T00:00:00.000Z",amountCents:19900,currency:"USD",payload:{amountCents:19900,currency:"USD"}});
+ const refund=createEvidenceNode({evidenceId:"EV-REFUND-1",kind:"REFUND",status:"PROVEN",source:"payment-provider",externalId:"refund-1",observedAt:"2027-01-02T00:00:00.000Z",amountCents:2000,currency:"USD",payload:{amountCents:2000,currency:"USD"}});
+ const chargeback=createEvidenceNode({evidenceId:"EV-CHARGEBACK-1",kind:"CHARGEBACK",status:"PROVEN",source:"payment-provider",externalId:"chargeback-1",observedAt:"2027-01-03T00:00:00.000Z",amountCents:500,currency:"USD",payload:{amountCents:500,currency:"USD"}});
+ const result=calculateRevenueEvidence([settlement,refund,chargeback],[],{grossCents:19900,refundedCents:2000,chargebackCents:500});
  assert.equal(result.status,"PROVEN"); assert.equal(result.netCents,17400); assert.deepEqual(result.evidenceIds,["EV-SETTLE-1"]);
 });
