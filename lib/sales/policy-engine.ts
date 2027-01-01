@@ -208,10 +208,44 @@ export interface LedgerEntry {
   readonly timestamp: string;
 }
 
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, entry]) => [key, canonicalize(entry)]),
+    );
+  }
+  return value;
+}
+
 export function hashCanonical(value: unknown): string {
   return createHash("sha256")
-    .update(JSON.stringify(value, Object.keys(value as object).sort()))
+    .update(JSON.stringify(canonicalize(value)))
     .digest("hex");
+}
+
+export function verifyLedgerChain(entries: readonly LedgerEntry[]): boolean {
+  let previous: string | null = null;
+  for (const entry of entries) {
+    if (entry.previousHash !== previous) return false;
+    const expected = createLedgerEntry({
+      decisionId: entry.decisionId,
+      conversationId: entry.conversationId,
+      agentId: entry.agentId,
+      policyVersion: entry.policyVersion,
+      inputHash: entry.inputHash,
+      decision: entry.decision,
+      reason: entry.reason,
+      offerId: entry.offerId,
+      previousHash: entry.previousHash,
+      timestamp: entry.timestamp,
+    });
+    if (expected.recordHash !== entry.recordHash) return false;
+    previous = entry.recordHash;
+  }
+  return true;
 }
 
 export function createLedgerEntry(input: Omit<LedgerEntry, "recordHash">): LedgerEntry {
