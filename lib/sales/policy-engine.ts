@@ -75,11 +75,20 @@ function finite01(value: number, field: string): void {
   }
 }
 
+function validatePolicy(policy: Policy): void {
+  finite01(policy.minMarginRatio, "minMarginRatio");
+  if (policy.minMarginRatio <= 0) throw new Error("MIN_MARGIN_MUST_BE_POSITIVE");
+  if (!Number.isInteger(policy.maxPaybackDays) || policy.maxPaybackDays < 0) throw new Error("INVALID_MAX_PAYBACK_DAYS");
+  finite01(policy.maxRefundRate, "maxRefundRate");
+  finite01(policy.maxChargebackRate, "maxChargebackRate");
+  finite01(policy.maxCustomerRisk, "maxCustomerRisk");
+}
+
 function validateOffer(offer: OfferSpec): void {
   if (!offer.offerId || offer.priceCents <= 0 || offer.cogsCents < 0) {
     throw new Error("INVALID_OFFER_ECONOMICS");
   }
-  if (offer.cogsCents > offer.priceCents) {
+  if (offer.cogsCents > offer.priceCents || offer.cacCents < 0) {
     throw new Error("COGS_EXCEEDS_PRICE");
   }
   finite01(offer.expectedConversion, "expectedConversion");
@@ -112,6 +121,7 @@ export function evaluateOffer(
   offer: OfferSpec,
   policy: Policy = DEFAULT_POLICY,
 ): DecisionResult {
+  validatePolicy(policy);
   validateOffer(offer);
   finite01(state.customerRiskScore, "customerRiskScore");
 
