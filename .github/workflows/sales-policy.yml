@@ -1,0 +1,22 @@
+name: MQC Sales Control Plane
+
+on:
+  push:
+    branches: ["feature/mqc-sales-policy-engine-omega"]
+  pull_request:
+    branches: ["feature/mqc-rapid-security-sales"]
+
+jobs:
+  policy-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsx --test tests/sales-policy-engine.test.ts tests/sales-signal-state.test.ts tests/sales-ledger-chain.test.ts tests/sales-capability-event.test.ts tests/sales-evidence-execution.test.ts tests/sales-commerce-controls.test.ts tests/sales-durable-idempotency.test.ts

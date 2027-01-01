@@ -15,7 +15,8 @@
     "db:pull": "drizzle-kit pull",
     "db:check": "drizzle-kit check",
     "db:up": "drizzle-kit up",
-    "test": "export PLAYWRIGHT=True && pnpm exec playwright test"
+    "test": "export PLAYWRIGHT=True && pnpm exec playwright test",
+    "test:policy": "tsx --test tests/sales-policy-engine.test.ts tests/sales-signal-state.test.ts tests/sales-ledger-chain.test.ts tests/sales-capability-event.test.ts tests/sales-evidence-execution.test.ts tests/sales-commerce-controls.test.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^3.0.15",
