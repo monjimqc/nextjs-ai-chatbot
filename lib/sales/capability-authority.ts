@@ -101,6 +101,19 @@ export function verifyCapability(
     if (parsed.tokenVersion !== version || parsed.tokenVersion !== "cap-v1") {
       return { valid: false, reason: "MALFORMED", claims: null };
     }
+    if (
+      !parsed.capabilityId ||
+      !parsed.decisionId ||
+      !parsed.conversationId ||
+      !parsed.agentId ||
+      !parsed.policyVersion ||
+      !["SEND_MESSAGE","CREATE_PAYMENT_INTENT","CREATE_BOOKING","UPDATE_CRM","OFFER_CONTINUITY"].includes(parsed.scope) ||
+      !Number.isFinite(parsed.maxDiscountRatio) ||
+      parsed.maxDiscountRatio < 0 ||
+      parsed.maxDiscountRatio > 1
+    ) {
+      return { valid: false, reason: "MALFORMED", claims: null };
+    }
     claims = parsed;
   } catch {
     return { valid: false, reason: "MALFORMED", claims: null };
@@ -109,7 +122,7 @@ export function verifyCapability(
   const now = (expected.now ?? new Date()).getTime();
   const issuedAt = Date.parse(claims.issuedAt);
   const expiresAt = Date.parse(claims.expiresAt);
-  if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt)) {
+  if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt) || expiresAt <= issuedAt) {
     return { valid: false, reason: "MALFORMED", claims: null };
   }
   if (now < issuedAt) return { valid: false, reason: "NOT_YET_VALID", claims: null };
