@@ -96,3 +96,8 @@ NOT_PROVEN:
 - revenue
 
 The new capability and event modules are **control-plane primitives**, not evidence that live selling or revenue is operational.
+
+
+## Phase 3 additions
+
+The control plane now includes capability-scoped execution authorization, verified provider-event primitives, an evidence graph, settlement-gated revenue attribution, and a GitHub Actions workflow that executes the sales-control tests. These remain implementation artifacts until CI produces an observed result.
